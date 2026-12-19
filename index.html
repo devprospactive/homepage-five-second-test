@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five-second homepage test · Prospactive</title>
+<meta name="description" content="Show a homepage for five seconds, hide it, and record what your reader remembers. A free, local exercise from Prospactive.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#172e28;font:17px/1.5 system-ui,sans-serif}
+main,header,footer{max-width:980px;margin:auto;padding:24px clamp(18px,5vw,56px)}header,footer{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+a{color:inherit;text-underline-offset:4px}header b{font-size:21px;letter-spacing:-.7px}small,footer{font-size:14px}header span{font:13px monospace;letter-spacing:1px}
+h1,h2{line-height:1.04;letter-spacing:-.055em;font-size:clamp(42px,7vw,74px);margin:18px 0 24px}h2{font-size:38px}p{max-width:66ch}section{border-top:1px solid #b2b9ae;padding-block:18px}
+.panel{padding:clamp(18px,4vw,36px);background:#fff;border-radius:20px;margin-top:30px}
+button,input,textarea{font:inherit}button{padding:14px 22px;border:none;border-radius:10px;background:#d6fb60;color:#13271d;font-weight:650;cursor:pointer}button:disabled{background:#e2e8de;color:#526459;cursor:default}
+button:hover:enabled{box-shadow:0 0 0 2px #172e28}button.alt{background:transparent;text-decoration:underline}
+label{display:block;font-weight:650;margin-bottom:12px}input{width:100%;margin-bottom:16px}input::file-selector-button{background:#143f35;color:white;border:0;border-radius:8px;padding:12px;cursor:pointer}
+textarea{width:100%;resize:vertical;min-height:74px;padding:10px;border:1px solid #85958a;border-radius:10px;margin-bottom:18px}#screen{position:fixed;inset:0;background:#101b18;text-align:center}#screen img{width:100%;height:100%;object-fit:contain}
+output{position:absolute;bottom:12px;right:12px;padding:8px 18px;font:700 22px monospace;background:#d6fb60;border-radius:12px}
+#note{font-weight:550}footer{margin-top:24px}h2:focus{outline:none}@media print{button,header,footer{display:none}textarea{field-sizing:content}}
+</style></head>
+<body><header><b>Prospactive</b><span>FIELD NOTES / 01</span></header>
+<main><section id="intro"><h1>What sticks after<br>five seconds?</h1>
+<p>Choose a screenshot of the first screen of your homepage. Hand the device to someone who hasn’t seen it before. When they’re ready, start the test.</p>
+<div class="panel"><label for="shot">Homepage screenshot</label><input id="shot" type="file" accept="image/png,image/jpeg,image/webp">
+<small>PNG, JPG or WebP. The image and your notes stay in this tab. Reloading clears them.</small>
+<p id="note" role="status">The screenshot will disappear after five seconds.</p><button id="start" disabled>Start the five-second test →</button></div></section>
+<div id="screen" hidden><img id="image" alt="Homepage under review"><output id="seconds" aria-live="off">5</output></div>
+<section id="recall" hidden><h2 tabindex="-1">What do you remember?</h2>
+<p>Write down the reader’s own words before showing the page again. Leave anything they can’t recall blank.</p>
+<label for="who">01 &nbsp; Who is this for?</label><textarea id="who"></textarea>
+<label for="offer">02 &nbsp; What would you get?</label><textarea id="offer"></textarea>
+<label for="trust">03 &nbsp; What made you trust the offer?</label><textarea id="trust"></textarea>
+<label for="next">04 &nbsp; What would happen after clicking the main button?</label><textarea id="next"></textarea>
+<p>Compare the answers with what you meant to communicate. Start with the first mismatch. Change one line, then repeat with a new reader.</p>
+<button id="print">Print notes</button><button class="alt" id="reset">Clear and start over</button></section>
+</main><footer><span>Created by <a href="https://prospactive.nl/">Prospactive</a></span><a href="https://prospactive.nl/website-self-audit/">Review a homepage on your own ↗</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+let url;
+el('shot').onchange=()=>{
+ el('start').disabled=true;
+ if(url)URL.revokeObjectURL(url);
+ const file=el('shot').files[0];
+ if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)){
+ el('note').textContent='Choose a PNG, JPG or WebP screenshot.';return;}
+ el('image').onload=()=>{el('start').disabled=false;el('note').textContent='Ready. Start when the reader is looking at the screen.'};
+ el('image').onerror=()=>{el('note').textContent='This image could not be opened. Try another screenshot.'};
+ url=URL.createObjectURL(file);el('image').src=url;
+};
+el('start').onclick=()=>{
+ el('intro').hidden=true;el('screen').hidden=false;
+ const end=performance.now()+5000;
+ const tick=()=>{const left=end-performance.now();
+ if(left>0){el('seconds').textContent=Math.ceil(left/1000);requestAnimationFrame(tick);return}
+ el('screen').hidden=true;URL.revokeObjectURL(url);el('image').removeAttribute('src');el('shot').value='';
+ el('recall').hidden=false;document.querySelector('h2').focus();window.scrollTo(0,0)};
+ requestAnimationFrame(tick);
+};
+el('print').onclick=()=>window.print();
+el('reset').onclick=()=>{if(confirm('Clear the notes and start a new test?')){document.querySelectorAll('textarea').forEach(t=>t.value='');location.reload()}};
+</script></body></html>
